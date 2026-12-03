@@ -135,6 +135,7 @@ python = "3.14.*"
 nbval = "*"
 pytest-cov = "*"
 pre-commit = "*"
+jupyterlab = "*"
 
 [tool.pixi.environments]
 default = ["py314", "dev"]
@@ -142,7 +143,7 @@ oldest = ["oldest", "dev"]
 
 [tool.pixi.tasks]
 test = { depends-on = ["test-unit", "test-docs", "test-ipynb"] }
-test-unit = 'python -c "import sys, micromagneticmodel; sys.exit(micromagneticmodel.test())"'
-test-coverage = "pytest -v --cov micromagneticmodel --cov-report xml"
-test-docs = "pytest -v --doctest-modules --ignore micromagneticmodel/tests micromagneticmodel"
+test-unit = { cmd = 'python -c "import sys, micromagneticmodel; sys.exit(micromagneticmodel.test())"', env = { MPLBACKEND = "Agg" } }
+test-coverage = { cmd = "pytest -v --cov micromagneticmodel --cov-report xml", env = { MPLBACKEND = "Agg" } }
+test-docs = { cmd = "pytest -v --doctest-modules --ignore micromagneticmodel/tests micromagneticmodel", env = { MPLBACKEND = "Agg" } }
 test-ipynb = "pytest -v --nbval --nbval-sanitize-with nbval.cfg docs"

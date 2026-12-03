@@ -22,12 +22,12 @@ class TestAbstract:
 
     def test_iter(self):
         assert len(list(self.obj)) == 2
-        assert "arg1" in list(zip(*list(self.obj)))[0]
+        assert "arg1" in list(zip(*list(self.obj), strict=True))[0]
 
         obj = MyDerivedClass(arg2="abc")
         assert len(list(obj)) == 1
-        assert "arg2" in list(zip(*list(obj)))[0]
-        assert "arg1" not in list(zip(*list(obj)))[0]
+        assert "arg2" in list(zip(*list(obj), strict=True))[0]
+        assert "arg1" not in list(zip(*list(obj), strict=True))[0]
 
     def test_name(self):
         assert self.obj.name == "myderivedclass"

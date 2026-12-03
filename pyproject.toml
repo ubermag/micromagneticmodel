@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "micromagneticmodel"
 version = "0.65.0"
 description = "Python-based domain-specific language for computational magnetism"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 
@@ -40,17 +40,6 @@ dependencies = [
     "pyvista>=0.42.3",
 ]
 
-[project.optional-dependencies]
-dev = [
-    "build",
-    "invoke",
-    "nbval",
-    "pre-commit",
-    "pytest-cov",
-    "twine",
-    "tomli; python_version < '3.11'",
-]
-
 [project.urls]
 homepage = "https://ubermag.github.io"
 documentation = "https://ubermag.github.io/documentation/micromagneticmodel"
@@ -63,7 +52,6 @@ repository = "https://github.com/ubermag/micromagneticmodel"
 omit = ["micromagneticmodel/tests/*"]
 
 [tool.ruff.lint]
-ignore-init-module-imports = true  # do not remove unused imports in __init__ and warn instead
 select = [
     "B",   # flake8-bugbear
     "E",   # pycodestyle
@@ -119,3 +107,42 @@ contributors = [
 about = """
 - Domain-specific language for computational magnetism.
 """
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+
+[tool.pixi.dependencies]
+oommf = "*"
+
+[tool.pixi.pypi-dependencies]
+micromagneticmodel = { path = ".", editable = true }
+ubermagutil = { git = "https://github.com/ubermag/ubermagutil.git" }
+ubermagtable = { git = "https://github.com/ubermag/ubermagtable.git" }
+discretisedfield = { git = "https://github.com/ubermag/discretisedfield.git" }
+micromagneticdata = { git = "https://github.com/ubermag/micromagneticdata.git" }
+micromagnetictests = { git = "https://github.com/ubermag/micromagnetictests.git" }
+oommfc = { git = "https://github.com/ubermag/oommfc.git" }
+mag2exp = { git = "https://github.com/ubermag/mag2exp.git" }
+
+[tool.pixi.feature.oldest.dependencies]
+python = "3.11.*"
+
+[tool.pixi.feature.py314.dependencies]
+python = "3.14.*"
+
+[tool.pixi.feature.dev.dependencies]
+nbval = "*"
+pytest-cov = "*"
+pre-commit = "*"
+
+[tool.pixi.environments]
+default = ["py314", "dev"]
+oldest = ["oldest", "dev"]
+
+[tool.pixi.tasks]
+test = { depends-on = ["test-unit", "test-docs", "test-ipynb"] }
+test-unit = 'python -c "import sys, micromagneticmodel; sys.exit(micromagneticmodel.test())"'
+test-coverage = "pytest -v --cov micromagneticmodel --cov-report xml"
+test-docs = "pytest -v --doctest-modules --ignore micromagneticmodel/tests micromagneticmodel"
+test-ipynb = "pytest -v --nbval --nbval-sanitize-with nbval.cfg docs"
